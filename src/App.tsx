@@ -1,44 +1,9 @@
 
-import { useState } from 'react'
+import {  useState } from 'react'
 import './App.css'
-import axios from 'axios'
+import Api from './api'
 
 function App() {
-
-const  [clima, setClima] = useState([])
- const [CoordenaSeleccionada, setCoordenaSeleccionada] =  useState<number[]>([4.60971,74.08175])
-
-const coordenadas = {
-  "medellin": [6.245,75.57151],
-  "bogota": [4.60971,74.08175],
-  "new york" :[40.71427,74.00597],
-  "pekin":[39.9075,116.39723],
-  "japon":[36.204824,138.252924],
-}
-  
-
-const handlerOnchange = (e:React.ChangeEvent<HTMLSelectElement>) => {
-const key = e.target.value as keyof typeof coordenadas; 
-  const coordenadaPreseleccionada: number[] = coordenadas[key];
-  setCoordenaSeleccionada(coordenadaPreseleccionada)
-  console.log("hechoopp")
-};
-
-  const handlerBd =()=>{
-     try {
-            axios.get(`https://api.open-meteo.com/v1/forecast?latitude=${CoordenaSeleccionada[0]}&longitude=${CoordenaSeleccionada[1]}&hourly=temperature_2m,relative_humidity_2m,weathercode
-&current_weather=true
-&timezone=auto`)
-        .then((res)=>{
-            setClima(res.data)
-            console.log("hechooo")    
-        })        
-    } catch (error) {
-        console.log("error al consultar el api", error) 
-    }
-  }
-
-
 
   type Clima = {
   latitude: number;
@@ -49,9 +14,32 @@ const key = e.target.value as keyof typeof coordenadas;
     weathercode: number;
     windspeed: number;
   };
+  hourly?: {
+    relative_humidity_2m: number[];
+  };
 };
 
-console.log(clima)
+const  [clima, setClima] = useState<Clima| null>([])
+ const [CoordenaSeleccionada, setCoordenaSeleccionada] =  useState<number[]>([4.60971,74.08175])
+
+const coordenadas = {
+  "medellin": [6.245,-75.57151],
+  "bogota": [4.60971,-74.08175],
+  "new york" :[40.71427,-74.00597],
+  "pekin":[39.9075,116.39723],
+  "japon":[36.204824,138.252924],
+}
+const handlerOnchange = (e:React.ChangeEvent<HTMLSelectElement>) => {
+const key = e.target.value as keyof typeof coordenadas; 
+  const coordenadaPreseleccionada: number[] = coordenadas[key];
+  setCoordenaSeleccionada(coordenadaPreseleccionada)
+};
+
+const getData = async ()=>{
+ const respuesta = await Api(CoordenaSeleccionada<number[]>)
+ if(respuesta) setClima(respuesta)
+}
+
   return (
   <div className='container'>
     <section className='search'>
@@ -63,7 +51,7 @@ console.log(clima)
             <option value="pekin" >Pekin</option>
              <option value="japon">Japon</option>
           </select>
-          <button onClick={handlerBd}>Buscar</button>
+          <button onClick={getData}>Buscar</button>
     </section>
     <section className='respuesta'>
        {
